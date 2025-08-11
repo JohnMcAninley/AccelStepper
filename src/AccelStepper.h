@@ -527,6 +527,11 @@ public:
     /// \param[in] minWidth The minimum pulse width in microseconds. 
     void    setMinPulseWidth(unsigned int minWidth);
 
+    /// Sets the minimum delay allowed by the stepper driver 
+    /// between a change in direction and the next step.
+    /// \param[in] dirChangeDelay The minimum delay in microseconds. 
+    void    setDirectionChangeDelay(unsigned int dirChangeDelay);
+
     /// Sets the enable pin number for stepper drivers.
     /// 0xFF indicates unused (default).
     /// Otherwise, if a pin is set, the pin will be turned on when 
@@ -693,6 +698,12 @@ private:
 
     /// The minimum allowed pulse width in microseconds
     unsigned int   _minPulseWidth;
+
+    /// The minimum delay between direction change and next step
+    unsigned int   _dirChangeDelay;
+
+    /// Last direction signal output to stepper driver
+    boolean _lastDirection; // 1 == CW
 
     /// Is the direction pin inverted?
     ///bool           _dirInverted; /// Moved to _pinInverted[1]

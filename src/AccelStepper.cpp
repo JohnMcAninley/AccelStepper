@@ -200,6 +200,7 @@ AccelStepper::AccelStepper(uint8_t interface, uint8_t pin1, uint8_t pin2, uint8_
     _sqrt_twoa = 1.0;
     _stepInterval = 0;
     _minPulseWidth = 1;
+    _dirChangeDelay = 0;
     _enablePin = 0xff;
     _lastStepTime = 0;
     _pin[0] = pin1;
@@ -214,6 +215,7 @@ AccelStepper::AccelStepper(uint8_t interface, uint8_t pin1, uint8_t pin2, uint8_
     _cn = 0.0;
     _cmin = 1.0;
     _direction = DIRECTION_CCW;
+    _lastDirection = !_direction;
 
     int i;
     for (i = 0; i < 4; i++)
@@ -409,9 +411,14 @@ void AccelStepper::step0(long step)
 void AccelStepper::step1(long step)
 {
     (void)(step); // Unused
-
+    
     // _pin[0] is step, _pin[1] is direction
     setOutputPins(_direction ? 0b10 : 0b00); // Set direction first else get rogue pulses
+    if (_direction != _lastDirection)
+    {
+        if (_dirChangeDelay > 0) delayMicroseconds(_dirChangeDelay);
+        _lastDirection = _direction;
+    }
     setOutputPins(_direction ? 0b11 : 0b01); // step HIGH
     // Caution 200ns setup time 
     // Delay the minimum allowed pulse width
@@ -606,6 +613,11 @@ void    AccelStepper::enableOutputs()
 void AccelStepper::setMinPulseWidth(unsigned int minWidth)
 {
     _minPulseWidth = minWidth;
+}
+
+void AccelStepper::setDirectionChangeDelay(unsigned int dirChangeDelay)
+{
+    _dirChangeDelay = dirChangeDelay;
 }
 
 void AccelStepper::setEnablePin(uint8_t enablePin)
