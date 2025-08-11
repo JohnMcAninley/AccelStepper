@@ -349,7 +349,8 @@ public:
 	FULL3WIRE = 3, ///< 3 wire stepper, such as HDD spindle, 3 motor pins required
         FULL4WIRE = 4, ///< 4 wire full stepper, 4 motor pins required
 	HALF3WIRE = 6, ///< 3 wire half stepper, such as HDD spindle, 3 motor pins required
-	HALF4WIRE = 8  ///< 4 wire half stepper, 4 motor pins required
+	HALF4WIRE = 8,  ///< 4 wire half stepper, 4 motor pins required
+    DRIVER_DOUBLE = 9 ///< Stepper Driver, 2 driver pins required, step on rising and falling edge
     } MotorInterfaceType;
 
     /// Constructor. You can have multiple simultaneous steppers, all moving
@@ -614,6 +615,12 @@ protected:
     /// \param[in] step The current step phase number (0 to 7)
     virtual void   step1(long step);
 
+    /// Called to execute a step on a stepper driver which steps on rising and
+    /// falling edges of the step signal. Only called when a new step is required.
+    /// Subclasses may override to implement new stepping interfaces.
+    /// \param[in] step The current step phase number (0 to 7)
+    virtual void   stepDouble(long step);
+
     /// Called to execute a step on a 2 pin motor. Only called when a new step is
     /// required. Subclasses may override to implement new stepping
     /// interfaces. The default sets or clears the outputs of pin1 and pin2
@@ -655,6 +662,10 @@ protected:
     /// The current interval between steps in microseconds.
     /// 0 means the motor is currently stopped with _speed == 0
     unsigned long  _stepInterval;
+
+    /// The current logical level of the step output when using a driver
+    /// interface with a driver that steps on rising and falling edges.
+    bool _pulseState;
 
 private:
     /// Number of pins on the stepper motor. Permits 2 or 4. 2 pins is a

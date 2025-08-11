@@ -214,6 +214,7 @@ AccelStepper::AccelStepper(uint8_t interface, uint8_t pin1, uint8_t pin2, uint8_
     _cn = 0.0;
     _cmin = 1.0;
     _direction = DIRECTION_CCW;
+    _pulseState = false;
 
     int i;
     for (i = 0; i < 4; i++)
@@ -355,6 +356,10 @@ void AccelStepper::step(long step)
 		
 	case HALF4WIRE:
 	    step8(step);
+	    break;
+
+    case DRIVER_DOUBLE:
+	    stepDouble(step);
 	    break;  
     }
 }
@@ -419,6 +424,15 @@ void AccelStepper::step1(long step)
     setOutputPins(_direction ? 0b10 : 0b00); // step LOW
 }
 
+void AccelStepper::stepDouble(long step)
+{
+    (void)(step); // Unused
+
+    // _pin[0] is step, _pin[1] is direction
+    setOutputPins((_direction << 1) | _pulseState); // set direction
+    _pulseState = !_pulseState;
+    setOutputPins((_direction << 1) | _pulseState); // toggle pulse
+}
 
 // 2 pin step function
 // This is passed the current step number (0 to 7)
