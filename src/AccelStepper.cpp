@@ -44,6 +44,13 @@ boolean AccelStepper::runSpeed()
     if (!_stepInterval)
 	return false;
 
+    // If a step pulse is still active, don't start another step yet
+    if (_interface == DRIVER && _pulseActive)
+    {
+        step1(_currentPos);
+        return false;
+    }
+
     unsigned long time = micros();   
     if (time - _lastStepTime >= _stepInterval)
     {
@@ -202,6 +209,8 @@ AccelStepper::AccelStepper(uint8_t interface, uint8_t pin1, uint8_t pin2, uint8_
     _minPulseWidth = 1;
     _enablePin = 0xff;
     _lastStepTime = 0;
+    _pulseActive = false;
+    _pulseStartTime = 0;
     _pin[0] = pin1;
     _pin[1] = pin2;
     _pin[2] = pin3;
@@ -409,14 +418,23 @@ void AccelStepper::step0(long step)
 void AccelStepper::step1(long step)
 {
     (void)(step); // Unused
+    
+    unsigned long now = micros();
 
-    // _pin[0] is step, _pin[1] is direction
-    setOutputPins(_direction ? 0b10 : 0b00); // Set direction first else get rogue pulses
-    setOutputPins(_direction ? 0b11 : 0b01); // step HIGH
-    // Caution 200ns setup time 
-    // Delay the minimum allowed pulse width
-    delayMicroseconds(_minPulseWidth);
-    setOutputPins(_direction ? 0b10 : 0b00); // step LOW
+    if (!_pulseActive)
+    {
+        _pulseActive = true;
+        _pulseStartTime = now;
+
+        // _pin[0] is step, _pin[1] is direction
+        setOutputPins(_direction ? 0b10 : 0b00); // Set direction first else get rogue pulses
+        setOutputPins(_direction ? 0b11 : 0b01); // step HIGH
+    }
+    else if (_pulseActive && now - _pulseStartTime >= _minPulseWidth)
+    {
+        setOutputPins(_direction ? 0b10 : 0b00); // step LOW
+        _pulseActive = false;
+    }
 }
 
 

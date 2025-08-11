@@ -691,6 +691,12 @@ private:
     /// The last step time in microseconds
     unsigned long  _lastStepTime;
 
+    /// The start time of a step pulse in microseconds (used for nonblocking DRIVER interface)
+    unsigned long  _pulseStartTime;
+
+    /// The state of a step pulse (used for nonblocking DRIVER interface)
+    bool _pulseActive;
+
     /// The minimum allowed pulse width in microseconds
     unsigned int   _minPulseWidth;
 
