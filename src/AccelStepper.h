@@ -688,6 +688,9 @@ private:
     float          _acceleration;
     float          _sqrt_twoa; // Precomputed sqrt(2*_acceleration)
 
+    /// Used to implement deceleration ramps
+    bool _isAccelerating = false;
+
     /// The last step time in microseconds
     unsigned long  _lastStepTime;
 
